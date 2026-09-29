@@ -8,11 +8,14 @@ import com.paymentchain.customer.entities.Customer;
 import com.paymentchain.customer.entities.CustomerProduct;
 import com.paymentchain.customer.exception.BusinessRuleException;
 import com.paymentchain.customer.repository.CustomerRepository;
+import java.net.UnknownHostException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.client.ServiceInstance;
@@ -21,10 +24,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -45,7 +45,7 @@ public class BusinessTransaction {
     @Autowired
     CustomerRepository customerRepository;
 
-    private String getProductName(long id) {
+    private String getProductName(long id) throws UnknownHostException {
         try {
             // 1. Obtener URL desde Eureka
             String productUrl = getServiceUrl("BUSINESSDOMAIN-PRODUCT");
@@ -71,18 +71,17 @@ public class BusinessTransaction {
                     .bodyToMono(Map.class)
                     .block();
 
-            if (response == null || !response.containsKey("name")) {
-                return "Producto sin nombre";
-            }
-            return response.get("name").toString();
+            
+         return response.get("name").toString();
 
         } catch (Exception e) {
             System.err.println("❌ Error al obtener producto ID " + id + ": " + e.getMessage());
-            return "Error al obtener producto";
+           throw new UnknownHostException(e.getMessage());
         }
+        
     }
 
-    public Customer post(Customer input) throws BusinessRuleException {
+    public Customer post(Customer input) throws BusinessRuleException, UnknownHostException {
         if(input.getProducts() != null){
             for(Iterator<CustomerProduct> it = input.getProducts().iterator(); it.hasNext();){
                 CustomerProduct dto = it.next();
@@ -141,7 +140,11 @@ public class BusinessTransaction {
         Customer customer = customerRepository.findByCode(code);
         List<CustomerProduct> products = customer.getProducts();
         products.forEach(x -> {
-            x.setProductName(getProductName(x.getId()));
+            try {
+                x.setProductName(getProductName(x.getId()));
+            } catch (UnknownHostException ex) {
+                Logger.getLogger(BusinessTransaction.class.getName()).log(Level.SEVERE, null, ex);
+            }
         });
 //        List<?> transactions = getTransactions(customer.getIban());
 //        customer.setTransactions(transactions);

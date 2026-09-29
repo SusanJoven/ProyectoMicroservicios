@@ -8,6 +8,7 @@ import com.paymentchain.customer.business.transactions.BusinessTransaction;
 import com.paymentchain.customer.entities.Customer;
 import com.paymentchain.customer.exception.BusinessRuleException;
 import com.paymentchain.customer.repository.CustomerRepository;
+import java.net.UnknownHostException;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.List;
@@ -119,7 +120,7 @@ public class CustomerRestController {
     }*/
     
       @PostMapping
-    public ResponseEntity<?> post(@RequestBody Customer input) throws BusinessRuleException {  
+    public ResponseEntity<?> post(@RequestBody Customer input) throws BusinessRuleException, UnknownHostException {  
         Customer post = bt.post(input);
         return ResponseEntity.status(HttpStatus.CREATED).body(post);
     }
