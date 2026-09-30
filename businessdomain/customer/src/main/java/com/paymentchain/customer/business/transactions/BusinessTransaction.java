@@ -27,6 +27,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /**
  *
@@ -44,6 +45,13 @@ public class BusinessTransaction {
 
     @Autowired
     CustomerRepository customerRepository;
+    
+      /**
+     * Call Product Microservice , find a product by Id and return it name
+     *
+     * @param id of product to find
+     * @return name of product if it was find
+     */
 
     private String getProductName(long id) throws UnknownHostException {
         try {
@@ -74,11 +82,16 @@ public class BusinessTransaction {
             
          return response.get("name").toString();
 
-        } catch (Exception e) {
-            System.err.println("❌ Error al obtener producto ID " + id + ": " + e.getMessage());
-           throw new UnknownHostException(e.getMessage());
-        }
-        
+        } catch (WebClientResponseException ex) {
+            if(ex.getStatusCode() == HttpStatus.NOT_FOUND){
+                return "";
+            }
+            else{
+                  System.err.println("❌ Error al obtener producto ID " + id + ": " + ex.getMessage());
+           throw new UnknownHostException(ex.getMessage());
+            }
+                         
+        }        
     }
 
     public Customer post(Customer input) throws BusinessRuleException, UnknownHostException {
