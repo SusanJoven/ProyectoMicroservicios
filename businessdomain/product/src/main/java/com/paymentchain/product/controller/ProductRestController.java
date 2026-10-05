@@ -4,7 +4,9 @@
  */
 package com.paymentchain.product.controller;
 
+import com.paymentchain.product.business.transactions.BusinessTransaction;
 import com.paymentchain.product.entities.Product;
+import com.paymentchain.product.exception.BusinessRuleException;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.List;
@@ -31,6 +33,9 @@ public class ProductRestController {
     @Autowired
     ProductRepository productRepository;
     
+    @Autowired
+    BusinessTransaction bt;
+    
     @GetMapping()
     public List<Product> findAll() {
         return productRepository.findAll();
@@ -52,10 +57,9 @@ public class ProductRestController {
     }
     
     @PostMapping
-    public ResponseEntity<?> post(@RequestBody Product input) {  
-        input.setId(null);
-        Product save = productRepository.save(input);
-        return ResponseEntity.ok(save);
+    public ResponseEntity<?> post(@RequestBody Product input) throws BusinessRuleException {  
+        Product save = bt.post(input);
+        return ResponseEntity.status(HttpStatus.CREATED).body(save);
     }
     
     @DeleteMapping("/{id}")
