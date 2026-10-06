@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.reactive.function.client.WebClient;
 import com.paymentchain.transaction.repository.TransactionRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
@@ -41,8 +42,9 @@ public class TransactionRestController {
    
     
     @GetMapping()
-    public List<Transaction> findAll() {
-        return transactionRepository.findAll();
+    public ResponseEntity<List<Transaction>> findAll() {
+        List<Transaction> lista = transactionRepository.findAll();
+        return ResponseEntity.status(HttpStatus.OK).body(lista);
     }
     
 //    @GetMapping("/{id}")
@@ -56,14 +58,20 @@ public class TransactionRestController {
 //        
 //    }
      @GetMapping("/{id}")
-    public Transaction get(@PathVariable(value = "id", required = true) Long id) {
-        return transactionRepository.findById(id).get();
-          
+    public ResponseEntity<Transaction> get(@PathVariable(value = "id", required = true) Long id) {
+        Optional<Transaction> find = transactionRepository.findById(id);
+        if(find.isPresent()){
+            return ResponseEntity.status(HttpStatus.OK).body(find.get());
+        }else{
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }      
     }
     
      @GetMapping("/customer/transactions")
-    public List<Transaction> get(@RequestParam(name = "ibanAccount") String ibanAccount) {
-      return transactionRepository.findByIbanAccount(ibanAccount);      
+    public ResponseEntity<List<Transaction>> get(@RequestParam(name = "ibanAccount") String ibanAccount) {
+        List<Transaction> lista = transactionRepository.findByIbanAccount(ibanAccount); 
+        return ResponseEntity.ok(lista);
+            
     }
     
 //    @PutMapping("/{id}")
@@ -96,7 +104,7 @@ public class TransactionRestController {
     }
     
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable(value = "id", required = true) Long id) {
+    public ResponseEntity<Void> delete(@PathVariable(value = "id", required = true) Long id) {
         Optional<Transaction> find = transactionRepository.findById(id);
         if(find.get() != null){
              transactionRepository.deleteById(id);

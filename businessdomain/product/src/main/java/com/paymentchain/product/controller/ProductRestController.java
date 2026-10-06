@@ -37,8 +37,9 @@ public class ProductRestController {
     BusinessTransaction bt;
     
     @GetMapping()
-    public List<Product> findAll() {
-        return productRepository.findAll();
+    public ResponseEntity<List<Product>> findAll() {
+        List<Product> lista = productRepository.findAll();
+        return ResponseEntity.status(HttpStatus.OK).body(lista);
     }
     
     @GetMapping("/{id}")
@@ -51,24 +52,24 @@ public class ProductRestController {
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<?> put(@PathVariable(value = "id", required = true) Long id, @RequestBody Product input) {
+    public ResponseEntity<Product> put(@PathVariable(value = "id", required = true) Long id, @RequestBody Product input) {
          Product save = productRepository.save(input);
         return ResponseEntity.ok(save);            
     }
     
     @PostMapping
-    public ResponseEntity<?> post(@RequestBody Product input) throws BusinessRuleException {  
+    public ResponseEntity<Product> post(@RequestBody Product input) throws BusinessRuleException {  
         Product save = bt.post(input);
         return ResponseEntity.status(HttpStatus.CREATED).body(save);
     }
     
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable(value = "id", required = true) Long id) {
+    public ResponseEntity<Void> delete(@PathVariable(value = "id", required = true) Long id) {
         Optional<Product> find = productRepository.findById(id);
         if(find.get() != null){
              productRepository.deleteById(id);
         }      
-        return ResponseEntity.ok().build();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
     
 }
