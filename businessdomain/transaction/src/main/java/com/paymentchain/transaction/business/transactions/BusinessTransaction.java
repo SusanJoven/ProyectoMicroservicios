@@ -10,4 +10,7 @@ package com.paymentchain.transaction.business.transactions;
  */
 public class BusinessTransaction {
     
+    public void calcularSaldo(){
+        
+    }
 }
