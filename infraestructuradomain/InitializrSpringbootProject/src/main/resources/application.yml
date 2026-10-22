@@ -1,0 +1,10 @@
+## YAML Template.
+---
+spring:
+    cloud:
+        gateway:
+            routes:
+                - id: custotmer_service
+                  uri: https://localhost:8080
+                  predicates:
+                      -Path=/customer/**
