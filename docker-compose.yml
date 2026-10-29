@@ -22,6 +22,19 @@ services:
       - registry-discovery
     ports:
       - 8083:8083
+      
+  api-gateway:
+    container_name: id-apigateway
+    image: paymentchain/microservice-docker-product:0.0.1-SNAPSHOT
+    environment:
+       - JAVA_OPTS=
+         -Xms256M 
+         -Xmx256M
+         -DEUREKA_SERVER=http://registry-discovery:8761/eureka/
+    depends_on:
+      - registry-discovery
+    ports:
+      - 8083:8083
 
   customer:
     container_name: bd-customer

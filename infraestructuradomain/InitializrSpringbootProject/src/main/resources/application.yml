@@ -1,10 +1,24 @@
 ## YAML Template.
 ---
+server:
+    port: 9090
+    max-http-request-header-size: 64KB
+logging:
+    level:
+        org.springframework.cloud.gateway: DEBUG
+        reactor.netty.http.clinet: DEBUG
 spring:
+    application:
+        name: apigateway
     cloud:
         gateway:
             routes:
-                - id: custotmer_service
-                  uri: https://localhost:8080
+                - id: customer_service
+                  uri: lb://businessdomain-customer
                   predicates:
-                      -Path=/customer/**
+                       - Path=/business/**
+        
+eureka:
+    client:
+        serviceUrl:
+            defaultZone: ${EUREKA_SERVER:http://localhost:8761/eureka}
