@@ -1,0 +1,68 @@
+@'
+# ============================================
+# PostgreSQL runtime data
+# ============================================
+postgres_data/
+
+# ============================================
+# Build artifacts / extracted JARs
+# ============================================
+temp-*/
+**/temp-*/
+target/
+**/target/
+*.jar
+!**/src/**/*.jar
+*.war
+*.ear
+
+# ============================================
+# Maven generated
+# ============================================
+effective-pom
+**/effective-pom
+pom.xml.versionsBackup
+pom.xml.releaseBackup
+release.properties
+
+# ============================================
+# IDE - NetBeans (descomenta si NO quieres trackear)
+# ============================================
+# nbactions.xml
+# nbbuild/
+# dist/
+# nbproject/private/
+# build/
+# .nb-gradle/
+
+# ============================================
+# IDE - IntelliJ / Eclipse / VS Code
+# ============================================
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+
+# ============================================
+# Logs
+# ============================================
+*.log
+logs/
+
+# ============================================
+# OS
+# ============================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================
+# Environment / secrets
+# ============================================
+.env
+*.env.local
+'@ | Out-File -Encoding utf8 .gitignore
