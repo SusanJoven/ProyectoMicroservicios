@@ -114,7 +114,9 @@
                         </goals>
                     </execution>
                 </executions>
-                <configuration>                       
+                <configuration>  
+                    <skip>true</skip>
+                    <googleContainerRegistryEnabled>false</googleContainerRegistryEnabled>                     
                     <repository>paymentchain/microservice-docker-${project.artifactId}</repository>
                     <tag>${project.version}</tag>
                     <buildArgs>

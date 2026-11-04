@@ -1,79 +1,193 @@
 
 services:
+  # ==========================================
+  # 1. INFRAESTRUCTURA
+  # ==========================================
+  
+  config-server:
+    container_name: id-configserver
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: infraestructuradomain/configServer/target/configserver-0.0.1-SNAPSHOT.jar
+        APP_PORT: 8888
+    ports:
+      - "8888:8888"
+    environment:
+      - JAVA_OPTS=-Xms256M -Xmx256M
+      # Inyectamos la configuración de Git directamente aquí:
+      - SPRING_CLOUD_CONFIG_SERVER_GIT_URI=https://github.com/SusanJoven/config-server-repo.git
+      - SPRING_CLOUD_CONFIG_SERVER_GIT_USERNAME=SusanJoven
+      - SPRING_CLOUD_CONFIG_SERVER_GIT_PASSWORD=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
+      - SPRING_CLOUD_CONFIG_SERVER_GIT_CLONE_START=true
+      - SPRING_CLOUD_CONFIG_SERVER_GIT_DEFAULT_LABEL=main
+    networks:
+      - paymentchain-net
+
   registry-discovery:
     container_name: id-eureka
-    image: paymentchain/microservice-docker-eurekaserver:0.0.1-SNAPSHOT
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: infraestructuradomain/eurekaServer/target/eurekaserver-0.0.1-SNAPSHOT.jar
+        APP_PORT: 8761
     ports:
-      - 8761:8761
+      - "8761:8761"
     environment:
-      - JAVA_OPTS=
-         -Xms256M 
-         -Xmx256M 
+      - JAVA_OPTS=-Xms256M -Xmx256M
+      - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+    depends_on:
+      - config-server
+    networks:
+      - paymentchain-net
 
-  product-catalog:
-    container_name: bd-product-catalog
-    image: paymentchain/microservice-docker-product:0.0.1-SNAPSHOT
+  spring-admin:
+    container_name: id-springadmin
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: infraestructuradomain/springbootAdmin/target/springbootAdmin-0.0.1-SNAPSHOT.jar
+        APP_PORT: 8062
+    ports:
+      - "8062:8062"
     environment:
-       - JAVA_OPTS=
-         -Xms256M 
-         -Xmx256M
-         -DEUREKA_SERVER=http://registry-discovery:8761/eureka/
+      - JAVA_OPTS=-Xms256M -Xmx256M
+      - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - EUREKA_SERVER=http://registry-discovery:8761/eureka/
     depends_on:
       - registry-discovery
-    ports:
-      - 8083:8083
-      
+      - config-server
+    networks:
+      - paymentchain-net
+
   api-gateway:
     container_name: id-apigateway
-    image: paymentchain/microservice-docker-product:0.0.1-SNAPSHOT
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: infraestructuradomain/InitializrSpringbootProject/target/apigateway-0.0.1-SNAPSHOT.jar
+        APP_PORT: 9090
+    ports:
+      - "9090:9090"
     environment:
-       - JAVA_OPTS=
-         -Xms256M 
-         -Xmx256M
-         -DEUREKA_SERVER=http://registry-discovery:8761/eureka/
+      - JAVA_OPTS=-Xms256M -Xmx256M
+      - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - EUREKA_SERVER=http://registry-discovery:8761/eureka/
     depends_on:
       - registry-discovery
-    ports:
-      - 8083:8083
+      - config-server
+    networks:
+      - paymentchain-net
+
+  # ==========================================
+  # 2. MICROSERVICIOS DE NEGOCIO
+  # ==========================================
 
   customer:
     container_name: bd-customer
-    image: paymentchain/microservice-docker-customer:0.0.1-SNAPSHOT   
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: businessdomain/customer/target/customer-0.0.1-SNAPSHOT.jar
+        APP_PORT: 8080
     environment:
-      - JAVA_OPTS=
-         -Xms256M 
-         -Xmx256M
-         -DEUREKA_SERVER=http://registry-discovery:8761/eureka/
-
+      - JAVA_OPTS=-Xms256M -Xmx256M
+      - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - EUREKA_SERVER=http://registry-discovery:8761/eureka/
     depends_on:
       - registry-discovery
-    ports:
-      - 8081:8080
+      - config-server
+      - postgres_db
+    networks:
+      - paymentchain-net
+
+  transaction:
+    container_name: bd-transaction
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: businessdomain/transaction/target/transaction-0.0.1-SNAPSHOT.jar
+        APP_PORT: 8083
+    environment:
+      - JAVA_OPTS=-Xms256M -Xmx256M 
+      - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - EUREKA_SERVER=http://registry-discovery:8761/eureka/
+    depends_on:
+      - registry-discovery
+      - config-server
+      - postgres_db
+    networks:
+      - paymentchain-net
+
+  product-catalog:
+    container_name: bd-product-catalog
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: businessdomain/product/target/product-0.0.1-SNAPSHOT.jar
+        APP_PORT: 8082
+    environment:
+      - JAVA_OPTS=-Xms256M -Xmx256M
+      - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - EUREKA_SERVER=http://registry-discovery:8761/eureka/
+    depends_on:
+      - registry-discovery
+      - config-server
+      - postgres_db
+    networks:
+      - paymentchain-net
+
+
+  # ---------------------------------------------------------
+  # BILLING (Comentado hasta que tengas el JAR generado)
+  # ---------------------------------------------------------
+  # billing:
+  #   container_name: bd-billing
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #     args:
+  #       JAR_FILE: businessdomain/billing/target/billing-0.0.1-SNAPSHOT.jar
+  #       APP_PORT: 8081
+  #   ports:
+  #     - "8081:8081"
+  #   environment:
+  #     - JAVA_OPTS=-Xms256M -Xmx256M
+  #     - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+  #     - EUREKA_SERVER=http://registry-discovery:8761/eureka/
+  #   depends_on:
+  #     - registry-discovery
+  #     - config-server
+  #     - postgres_db
+  #   networks:
+  #     - paymentchain-net
+
+  # ==========================================
+  # 3. BASES DE DATOS
+  # ==========================================
 
   postgres_db:
     container_name: postgres
-    image: postgres:latest
+    image: postgres:15-alpine
     ports:
-        - 5432:5432
+      - "5432:5432"
     volumes:
-        - ./dbfiles:/docker-entrypoint-initdb.d
-        - ./postgres_data:/var/lib/postgresql/data
+      - ./dbfiles:/docker-entrypoint-initdb.d
+      - ./postgres_data:/var/lib/postgresql/data
     environment:
-        POSTGRES_USER: postgres
-        POSTGRES_PASSWORD: qwerty
-        POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: qwerty
+      POSTGRES_DB: postgres
+    networks:
+      - paymentchain-net
 
-
-  pgadmin4:
-    image: dpage/pgadmin4
-    restart: always
-    environment:
-      PGADMIN_DEFAULT_EMAIL: "admin@admin.com"
-      PGADMIN_DEFAULT_PASSWORD: "qwerty"
-    ports:
-      - 80:80
-    depends_on:
-      - postgres_db
-
-
-
+networks:
+  paymentchain-net:
+    driver: bridge

@@ -1,0 +1,21 @@
+# Ignorar repositorios y configuraciones del IDE
+.git
+.gitignore
+.idea
+*.iml
+nbproject/
+nb-configuration.xml
+
+# Ignorar archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Ignorar TODAS las carpetas target...
+**/target/
+
+# ...PERO SÍ incluir los archivos .jar dentro de target
+!**/target/*.jar
+
+# Ignorar archivos de logs o temporales
+*.log
+*.tmp
