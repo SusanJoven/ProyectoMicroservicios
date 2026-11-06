@@ -14,6 +14,7 @@
         <module>eurekaServer</module>
         <module>springbootAdmin</module>
         <module>InitializrSpringbootProject</module>
+        <module>keycloakAdapter</module>
     </modules>
     <properties>
         <!--spring cloud version, please check the table https://spring.io/projects/spring-cloud compatibility version with spring boot framework-->

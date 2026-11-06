@@ -1,4 +1,3 @@
-
 services:
   # ==========================================
   # 1. INFRAESTRUCTURA
@@ -82,7 +81,26 @@ services:
       - config-server
     networks:
       - paymentchain-net
-
+  keycloak-adapter:
+    container_name: id-keycloakAdapter
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: infraestructuradomain/keycloakAdapter/target/keycloakAdapter-0.0.1-SNAPSHOT.jar
+        APP_PORT: 8084
+    ports:
+      - "8084:8084"
+    environment:
+      - JAVA_OPTS=-Xms256M -Xmx256M
+      - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - EUREKA_SERVER=http://registry-discovery:8761/eureka/
+    depends_on:
+      - registry-discovery
+      - config-server
+      - keycloak_server
+    networks:
+      - paymentchain-net
   # ==========================================
   # 2. MICROSERVICIOS DE NEGOCIO
   # ==========================================
@@ -170,7 +188,7 @@ services:
   #     - paymentchain-net
 
   # ==========================================
-  # 3. BASES DE DATOS
+  # 3. BASES DE DATOS Y HERRAMIENTAS
   # ==========================================
 
   postgres_db:
@@ -188,6 +206,26 @@ services:
     networks:
       - paymentchain-net
 
+  keycloak_server:
+    container_name: id-keycloakServer
+    image: quay.io/keycloak/keycloak:26.1
+    restart: always
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KC_HTTP_ENABLED=true
+      - KC_HOSTNAME_STRICT=false
+      - KC_HOSTNAME_STRICT_HTTPS=false
+      - KC_PROXY_HEADERS=xforwarded
+    command: start-dev --spi-realm-default-default-ssl-required=NONE
+    ports:
+      - "8085:8080"
+    networks:
+      - paymentchain-net
+
+# ==========================================
+# DEFINICIÓN DE REDES
+# ==========================================
 networks:
   paymentchain-net:
     driver: bridge
