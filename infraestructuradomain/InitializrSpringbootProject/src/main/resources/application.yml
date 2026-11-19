@@ -16,8 +16,16 @@ spring:
                 - id: customer_service
                   uri: lb://businessdomain-customer
                   predicates:
-                       - Path=/business/**
-        
+                       - Path=/business/V2/customer/**
+                  filters:
+                       - AuthenticationFiltering # 👈 Aquí activas el filtro
+      
+                - id: customer_swagger
+                  uri: lb://businessdomain-customer
+                  predicates:
+                       - Path=/customer/v3/api-docs/**, /customer/swagger-ui/**
+                  filters:
+                       - StripPrefix=1 
 eureka:
     client:
         serviceUrl:

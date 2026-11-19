@@ -92,7 +92,7 @@ services:
     ports:
       - "8084:8084"
     environment:
-      - JAVA_OPTS=-Xms256M -Xmx256M
+      - JAVA_OPTS=-Xms256M -Xmx256M -Dserver.port=8084 
       - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
       - EUREKA_SERVER=http://registry-discovery:8761/eureka/
     depends_on:
@@ -217,6 +217,7 @@ services:
       - KC_HOSTNAME_STRICT=false
       - KC_HOSTNAME_STRICT_HTTPS=false
       - KC_PROXY_HEADERS=xforwarded
+      - KC_HOSTNAME=http://localhost:8085
     command: start-dev --spi-realm-default-default-ssl-required=NONE
     ports:
       - "8085:8080"
