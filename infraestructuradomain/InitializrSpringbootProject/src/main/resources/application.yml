@@ -23,9 +23,8 @@ spring:
                 - id: customer_swagger
                   uri: lb://businessdomain-customer
                   predicates:
-                       - Path=/customer/v3/api-docs/**, /customer/swagger-ui/**
-                  filters:
-                       - StripPrefix=1 
+                       - Path=/business/V2/customer/swagger-ui/**
+                       - Path=/business/V2/customer/v3/api-docs/**
 eureka:
     client:
         serviceUrl:

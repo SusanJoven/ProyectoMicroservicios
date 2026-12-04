@@ -223,6 +223,14 @@ services:
       - "8085:8080"
     networks:
       - paymentchain-net
+      
+  sonarqube:
+    image: sonarqube:10.4-community
+    container_name: sonarqube
+    ports:
+      - "9000:9000"
+    networks:
+      - paymentchain-net
 
 # ==========================================
 # DEFINICIÓN DE REDES
