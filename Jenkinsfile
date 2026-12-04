@@ -19,7 +19,7 @@ pipeline {
         stage('Análisis de Calidad (SonarQube)') {
             steps {
                 echo 'Analizando código con SonarQube...'
-                sh 'mvn sonar:sonar'
+                sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=paymentchain-parent'
             }
         }
         

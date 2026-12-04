@@ -231,6 +231,19 @@ services:
       - "9000:9000"
     networks:
       - paymentchain-net
+      
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: jenkins
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock # 👈 Permite a Jenkins usar Docker
+    networks:
+      - paymentchain-net
 
 # ==========================================
 # DEFINICIÓN DE REDES
@@ -238,3 +251,6 @@ services:
 networks:
   paymentchain-net:
     driver: bridge
+    
+volumes:
+  jenkins_home:
