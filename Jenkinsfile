@@ -18,8 +18,9 @@ pipeline {
         
         stage('Análisis de Calidad (SonarQube)') {
             steps {
-                echo 'Analizando código con SonarQube...'
-                sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=paymentchain-parent'
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=paymentchain-parent -Dsonar.host.url=http://sonarqube:9000'
+                }
             }
         }
         
