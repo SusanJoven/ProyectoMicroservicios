@@ -27,7 +27,7 @@ pipeline {
         stage('Construir Imágenes Docker') {
             steps {
                 echo 'Construyendo imágenes con Docker Compose...'
-                sh 'docker-compose build'
+                sh 'docker compose build'
             }
         }
     }

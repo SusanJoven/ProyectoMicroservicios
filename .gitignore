@@ -66,3 +66,5 @@ desktop.ini
 .env
 *.env.local
 '@ | Out-File -Encoding utf8 .gitignore
+
+jenkins_backup/

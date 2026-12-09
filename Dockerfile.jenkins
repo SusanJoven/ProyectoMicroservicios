@@ -1,0 +1,31 @@
+FROM jenkins/jenkins:lts-jdk17
+USER root
+
+# 1. Instalar dependencias (incluyendo gpg y lsb-release por si acaso)
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    curl \
+    gnupg \
+    lsb-release
+
+# 2. Añadir la clave GPG oficial de Docker
+RUN install -m 0755 -d /etc/apt/keyrings && \
+    curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc && \
+    chmod a+r /etc/apt/keyrings/docker.asc
+
+# 3. Añadir el repositorio de Docker usando el formato oficial (.sources)
+RUN tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: trixie
+Components: stable
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+# 4. Instalar el cliente de Docker y el plugin de Compose
+RUN apt-get update && apt-get install -y \
+    docker-ce-cli \
+    docker-compose-plugin
+
+USER jenkins
