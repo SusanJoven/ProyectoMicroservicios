@@ -1,0 +1,1 @@
+Este ecosistema de microservicios fue desarrollado como proyecto práctico para afianzar mis conocimientos durante la certificación "Microservicios y APIs REST con Spring Boot, OAuth2 y Docker" de Udemy. El código incluye mejoras, personalizaciones y la integración de CI/CD (Jenkins y SonarQube) implementadas por mí para llevar el proyecto a un entorno más real.
