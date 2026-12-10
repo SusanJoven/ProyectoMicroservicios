@@ -41,5 +41,15 @@ El proyecto cuenta con un archivo Jenkinsfile que define un pipeline de integrac
 
 _Evidencias de Calidad_
 
-SonarQube - Quality Gate Passed:   
-Jenkins - Pipeline Exitoso: 
+SonarQube - Quality Gate Passed: https://github.com/SusanJoven/ProyectoMicroservicios/blob/main/sonarqube.png
+Jenkins - Pipeline Exitoso: https://github.com/SusanJoven/ProyectoMicroservicios/blob/main/jenkins.png
+
+_Endpoints Principales_  
+
+A continuación, algunos de los endpoints expuestos a través del API Gateway (requieren token de Keycloak):  
+- GET /business/V2/customer/V1 - Listar clientes.  
+- POST /business/V2/customer/V1 - Crear un cliente.
+- GET /business/V2/customer/V1/{id} - Buscar cliente por ID.
+Nota: El API Gateway está configurado con un filtro de seguridad que valida los tokens JWT contra el microservicio keycloakAdapter.
+
+
